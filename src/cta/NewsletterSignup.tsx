@@ -20,11 +20,18 @@ const NewsletterSignup = () => {
     e.preventDefault();
     setState('sending');
     setMessage('');
+    const refCode =
+      new URLSearchParams(window.location.search).get('ref') || '';
     try {
       const res = await fetch(`${ENDPOINT}/subscribe`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, source: 'oufp', website }),
+        body: JSON.stringify({
+          email,
+          source: 'oufp',
+          website,
+          ...(refCode ? { ref: refCode } : {}),
+        }),
       });
       const body = await res.json().catch(() => ({}));
       setState(res.ok && body.ok ? 'sent' : 'error');
